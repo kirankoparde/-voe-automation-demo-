@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VOE Automation Platform</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ============ SIDEBAR ============ -->
+  <nav class="sidebar">
+    <div class="sidebar-brand">
+      <div class="logo">V</div>
+      <div>
+        <h2>VOE Platform</h2>
+        <small>Automation Suite v2.0</small>
+      </div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <div class="nav-item active" data-page="dashboard">
+        <span class="icon">&#9632;</span> Dashboard
+      </div>
+      <div class="nav-item" data-page="requests">
+        <span class="icon">&#9993;</span> Request Queue
+        <span class="badge">2</span>
+      </div>
+      <div class="nav-item" data-page="intake">
+        <span class="icon">&#10010;</span> New Request
+      </div>
+
+      <div class="nav-section">Intelligence</div>
+      <div class="nav-item" data-page="duplicates">
+        <span class="icon">&#8644;</span> Duplicate Detection
+        <span class="badge warning">2</span>
+      </div>
+      <div class="nav-item" data-page="ai-agent">
+        <span class="icon">&#9881;</span> AI Agent
+      </div>
+
+      <div class="nav-section">Configuration</div>
+      <div class="nav-item" data-page="workflows">
+        <span class="icon">&#9776;</span> Workflows
+      </div>
+      <div class="nav-item" data-page="auto-reply">
+        <span class="icon">&#9993;</span> Auto-Reply
+      </div>
+      <div class="nav-item" data-page="systems">
+        <span class="icon">&#9881;</span> Data Systems
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      VOE Automation Platform<br>
+      &copy; 2026 - Demo Build
+    </div>
+  </nav>
+
+  <!-- ============ MAIN CONTENT ============ -->
+  <div class="main-content">
+    <!-- Header -->
+    <header class="header">
+      <h1 class="header-title" id="pageTitle">Dashboard</h1>
+      <div class="header-search">
+        <span class="search-icon">&#128269;</span>
+        <input type="text" placeholder="Search by tracking ID, employee name, SSN last 4..." id="globalSearch">
+      </div>
+      <div class="header-actions">
+        <span class="header-time" id="headerTime"></span>
+        <button class="btn btn-primary" onclick="showPage('intake')">&#10010; New Request</button>
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <div class="page-content">
+
+      <!-- ======== DASHBOARD PAGE ======== -->
+      <div class="page active" id="page-dashboard">
+        <!-- KPI Cards -->
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div class="grid-2 mb-24">
+          <!-- Request Volume Chart -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Weekly Request Volume</h3>
+              <select id="trendPeriod" class="btn btn-secondary btn-sm" onchange="renderTrendChart()">
+                <option value="weekly">Last 6 Weeks</option>
+              </select>
+            </div>
+            <div class="card-body">
+              <div class="bar-chart" id="trendChart"></div>
+            </div>
+          </div>
+
+          <!-- Channel & Type Breakdown -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Request Breakdown</h3>
+            </div>
+            <div class="card-body">
+              <div class="grid-2">
+                <div>
+                  <h4 style="font-size:12px;color:var(--gray-500);margin-bottom:12px;font-weight:600;">BY CHANNEL</h4>
+                  <div class="chart-legend" id="channelBreakdown"></div>
+                </div>
+                <div>
+                  <h4 style="font-size:12px;color:var(--gray-500);margin-bottom:12px;font-weight:600;">BY TYPE</h4>
+                  <div class="chart-legend" id="typeBreakdown"></div>
+                </div>
+              </div>
+              <div style="margin-top:20px;">
+                <h4 style="font-size:12px;color:var(--gray-500);margin-bottom:12px;font-weight:600;">TOP REQUESTORS (THIS MONTH)</h4>
+                <div id="topRequestors"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2 mb-24">
+          <!-- Recent Requests -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Recent Requests</h3>
+              <button class="btn btn-secondary btn-sm" onclick="showPage('requests')">View All</button>
+            </div>
+            <div class="card-body no-pad">
+              <div class="table-wrapper">
+                <table id="recentRequestsTable"></table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Team Workload -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Team Workload</h3>
+            </div>
+            <div class="card-body no-pad">
+              <div class="table-wrapper">
+                <table id="teamTable"></table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- System Status -->
+        <div class="card mb-24">
+          <div class="card-header">
+            <h3>Backend System Status</h3>
+          </div>
+          <div class="card-body">
+            <div id="systemStatusGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======== REQUEST QUEUE PAGE ======== -->
+      <div class="page" id="page-requests">
+        <div class="card mb-24">
+          <div class="card-header">
+            <h3>All VOE Requests</h3>
+            <div class="filter-bar">
+              <select id="filterStatus" onchange="renderRequestQueue()">
+                <option value="all">All Statuses</option>
+                <option value="New">New</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Pending - Multi-System">Pending</option>
+                <option value="Completed">Completed</option>
+                <option value="Overdue">Overdue</option>
+                <option value="Duplicate Detected">Duplicates</option>
+              </select>
+              <select id="filterChannel" onchange="renderRequestQueue()">
+                <option value="all">All Channels</option>
+                <option value="Email">Email</option>
+                <option value="Fax">Fax</option>
+                <option value="Self-Service Portal">Portal</option>
+              </select>
+              <select id="filterPriority" onchange="renderRequestQueue()">
+                <option value="all">All Priorities</option>
+                <option value="Critical">Critical</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
+            </div>
+          </div>
+          <div class="card-body no-pad">
+            <div class="table-wrapper">
+              <table id="requestQueueTable"></table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======== REQUEST DETAIL PAGE ======== -->
+      <div class="page" id="page-detail">
+        <div id="requestDetailContent"></div>
+      </div>
+
+      <!-- ======== NEW REQUEST (INTAKE) PAGE ======== -->
+      <div class="page" id="page-intake">
+        <div class="grid-2">
+          <!-- Intake Form -->
+          <div class="card">
+            <div class="card-header">
+              <h3>&#10010; New VOE Request Intake</h3>
+            </div>
+            <div class="card-body">
+              <div class="form-group">
+                <label>Intake Channel</label>
+                <select id="intakeChannel" onchange="handleChannelChange()">
+                  <option value="Email">Email</option>
+                  <option value="Fax">Fax</option>
+                  <option value="Self-Service Portal">Self-Service Portal</option>
+                </select>
+              </div>
+              <div id="pdfUploadSection">
+                <div class="form-group">
+                  <label>Upload PDF / Scanned Document</label>
+                  <div style="border:2px dashed var(--gray-300);border-radius:8px;padding:30px;text-align:center;cursor:pointer;background:var(--gray-50);" onclick="simulatePDFExtraction()">
+                    <div style="font-size:32px;color:var(--gray-400);margin-bottom:8px;">&#128196;</div>
+                    <p style="font-size:13px;color:var(--gray-500);">Click to upload or drag & drop</p>
+                    <p style="font-size:11px;color:var(--gray-400);">PDF, TIFF, JPG - Max 10MB</p>
+                  </div>
+                </div>
+                <div id="extractionResult" style="display:none;"></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Employee First Name</label>
+                  <input type="text" id="intakeFirstName" placeholder="Enter first name">
+                </div>
+                <div class="form-group">
+                  <label>Employee Last Name</label>
+                  <input type="text" id="intakeLastName" placeholder="Enter last name">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>SSN (Last 4 Digits)</label>
+                  <input type="text" id="intakeSSN" maxlength="4" placeholder="XXXX">
+                </div>
+                <div class="form-group">
+                  <label>Date of Birth</label>
+                  <input type="date" id="intakeDOB">
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Verification Type</label>
+                <select id="intakeType">
+                  <option value="Employment Only">Employment Only</option>
+                  <option value="Employment + Income" selected>Employment + Income</option>
+                  <option value="Income Only">Income Only</option>
+                </select>
+              </div>
+              <hr style="margin:20px 0;border:none;border-top:1px solid var(--gray-200);">
+              <h4 style="font-size:13px;font-weight:600;margin-bottom:12px;">Requestor Information</h4>
+              <div class="form-group">
+                <label>Requestor Company</label>
+                <input type="text" id="intakeRequestor" placeholder="e.g., Wells Fargo">
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Requestor Email</label>
+                  <input type="email" id="intakeRequestorEmail" placeholder="verify@company.com">
+                </div>
+                <div class="form-group">
+                  <label>Requestor Fax</label>
+                  <input type="text" id="intakeRequestorFax" placeholder="1-800-XXX-XXXX">
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Requestor Type</label>
+                <select id="intakeRequestorType">
+                  <option value="Bank">Bank</option>
+                  <option value="Credit Union">Credit Union</option>
+                  <option value="Government">Government Agency</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div style="margin-top:20px;display:flex;gap:8px;">
+                <button class="btn btn-primary" onclick="submitNewRequest()">Submit Request</button>
+                <button class="btn btn-secondary" onclick="clearIntakeForm()">Clear Form</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right side: Live Duplicate Check + AI Preview -->
+          <div>
+            <div class="card mb-16">
+              <div class="card-header">
+                <h3>&#128269; Live Duplicate Check</h3>
+              </div>
+              <div class="card-body" id="liveDuplicateCheck">
+                <div class="empty-state">
+                  <div class="empty-icon">&#128270;</div>
+                  <h4>Enter employee details</h4>
+                  <p>Duplicate detection will run automatically as you type</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>&#9881; AI Pre-Processing Preview</h3>
+              </div>
+              <div class="card-body" id="aiPreview">
+                <div class="empty-state">
+                  <div class="empty-icon">&#129302;</div>
+                  <h4>AI Agent Standing By</h4>
+                  <p>Will auto-search Workday, BOE, PeopleSoft & Onbase once employee is identified</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======== DUPLICATE DETECTION PAGE ======== -->
+      <div class="page" id="page-duplicates">
+        <div class="card mb-24">
+          <div class="card-header">
+            <h3>&#8644; Duplicate Detection Engine</h3>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="status status-duplicate"><span class="status-dot"></span> 2 Active Duplicates</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <p style="font-size:13px;color:var(--gray-600);margin-bottom:20px;">
+              The system uses hybrid semantic and text-based search to identify duplicate VOE requests. Matching criteria include: Employee SSN, Employee Name (fuzzy), Requestor Company, Request Type, and submission timeframe.
+            </p>
+            <div id="duplicatesList"></div>
+          </div>
+        </div>
+
+        <!-- Duplicate Detection Settings -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Detection Configuration</h3>
+          </div>
+          <div class="card-body">
+            <div class="grid-3">
+              <div>
+                <h4 style="font-size:13px;font-weight:600;margin-bottom:12px;">Match Criteria Weights</h4>
+                <div class="form-group">
+                  <label>SSN Match Weight: <strong>40%</strong></label>
+                  <input type="range" min="0" max="100" value="40" style="width:100%;">
+                </div>
+                <div class="form-group">
+                  <label>Employee Name Weight: <strong>25%</strong></label>
+                  <input type="range" min="0" max="100" value="25" style="width:100%;">
+                </div>
+                <div class="form-group">
+                  <label>Requestor Match Weight: <strong>20%</strong></label>
+                  <input type="range" min="0" max="100" value="20" style="width:100%;">
+                </div>
+                <div class="form-group">
+                  <label>Request Type Weight: <strong>15%</strong></label>
+                  <input type="range" min="0" max="100" value="15" style="width:100%;">
+                </div>
+              </div>
+              <div>
+                <h4 style="font-size:13px;font-weight:600;margin-bottom:12px;">Thresholds</h4>
+                <div class="form-group">
+                  <label>Auto-Flag Threshold</label>
+                  <input type="number" value="85" style="width:80px;"> <span style="font-size:12px;color:var(--gray-500);">% match</span>
+                </div>
+                <div class="form-group">
+                  <label>Review Threshold</label>
+                  <input type="number" value="60" style="width:80px;"> <span style="font-size:12px;color:var(--gray-500);">% match</span>
+                </div>
+                <div class="form-group">
+                  <label>Time Window</label>
+                  <input type="number" value="30" style="width:80px;"> <span style="font-size:12px;color:var(--gray-500);">days</span>
+                </div>
+              </div>
+              <div>
+                <h4 style="font-size:13px;font-weight:600;margin-bottom:12px;">Auto-Actions</h4>
+                <div class="form-group" style="display:flex;align-items:center;gap:8px;">
+                  <input type="checkbox" checked id="autoFlagDup"> <label for="autoFlagDup" style="margin:0;">Auto-flag duplicates above threshold</label>
+                </div>
+                <div class="form-group" style="display:flex;align-items:center;gap:8px;">
+                  <input type="checkbox" checked id="autoReplyDup"> <label for="autoReplyDup" style="margin:0;">Send duplicate notice to requestor</label>
+                </div>
+                <div class="form-group" style="display:flex;align-items:center;gap:8px;">
+                  <input type="checkbox" id="autoCloseDup"> <label for="autoCloseDup" style="margin:0;">Auto-close duplicates (>95% match)</label>
+                </div>
+                <div class="form-group" style="display:flex;align-items:center;gap:8px;">
+                  <input type="checkbox" checked id="linkDup"> <label for="linkDup" style="margin:0;">Link duplicate to original request</label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======== AI AGENT PAGE ======== -->
+      <div class="page" id="page-ai-agent">
+        <div class="grid-2-1">
+          <div>
+            <div class="card mb-24">
+              <div class="card-header">
+                <h3>&#129302; AI Agent - Automated Data Retrieval</h3>
+                <button class="btn btn-success btn-sm" onclick="runAIAgent()">&#9654; Run AI Agent Demo</button>
+              </div>
+              <div class="card-body">
+                <p style="font-size:13px;color:var(--gray-600);margin-bottom:20px;">
+                  The AI agent automatically searches across Workday, BOE/PeopleSoft, and Onbase to fetch and populate verification data. It consolidates records from multiple systems and flags any discrepancies.
+                </p>
+                <div id="aiAgentDemo">
+                  <div class="form-row mb-16">
+                    <div class="form-group">
+                      <label>Select Request to Process</label>
+                      <select id="aiRequestSelect">
+                        <option value="">-- Select a request --</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label>&nbsp;</label>
+                      <button class="btn btn-primary" onclick="runAIAgent()">Process with AI</button>
+                    </div>
+                  </div>
+                  <div id="aiAgentOutput"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- AI Populated Form -->
+            <div class="card" id="aiPopulatedFormCard" style="display:none;">
+              <div class="card-header">
+                <h3>&#9989; AI-Populated Verification Form</h3>
+                <span style="font-size:12px;color:var(--success);">Auto-filled from multiple systems</span>
+              </div>
+              <div class="card-body" id="aiPopulatedForm"></div>
+            </div>
+          </div>
+
+          <!-- AI Stats -->
+          <div>
+            <div class="card mb-16">
+              <div class="card-header"><h3>AI Performance</h3></div>
+              <div class="card-body">
+                <div style="text-align:center;margin-bottom:20px;">
+                  <div style="font-size:48px;font-weight:700;color:var(--success);">66%</div>
+                  <div style="font-size:12px;color:var(--gray-500);">Auto-Population Rate</div>
+                </div>
+                <div class="data-field-row">
+                  <span class="label">Requests Processed by AI</span>
+                  <span class="value">31 / 47</span>
+                </div>
+                <div class="data-field-row">
+                  <span class="label">Avg Processing Time (AI)</span>
+                  <span class="value">4.2 min</span>
+                </div>
+                <div class="data-field-row">
+                  <span class="label">Avg Processing Time (Manual)</span>
+                  <span class="value">3.5 hrs</span>
+                </div>
+                <div class="data-field-row">
+                  <span class="label">Accuracy Rate</span>
+                  <span class="value">97.8%</span>
+                </div>
+                <div class="data-field-row">
+                  <span class="label">Multi-System Lookups</span>
+                  <span class="value">142</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h3>System Hit Rate</h3></div>
+              <div class="card-body">
+                <div class="chart-legend">
+                  <div class="legend-item">
+                    <span class="legend-dot" style="background:#3b82f6;"></span>
+                    Workday Only
+                    <span class="legend-value">40%</span>
+                  </div>
+                  <div class="legend-item">
+                    <span class="legend-dot" style="background:#f59e0b;"></span>
+                    BOE/PeopleSoft Only
+                    <span class="legend-value">20%</span>
+                  </div>
+                  <div class="legend-item">
+                    <span class="legend-dot" style="background:#8b5cf6;"></span>
+                    Both Systems
+                    <span class="legend-value">30%</span>
+                  </div>
+                  <div class="legend-item">
+                    <span class="legend-dot" style="background:#ec4899;"></span>
+                    PeopleSoft Required
+                    <span class="legend-value">10%</span>
+                  </div>
+                </div>
+                <div style="margin-top:16px;">
+                  <div style="display:flex;height:24px;border-radius:6px;overflow:hidden;">
+                    <div style="width:40%;background:#3b82f6;"></div>
+                    <div style="width:20%;background:#f59e0b;"></div>
+                    <div style="width:30%;background:#8b5cf6;"></div>
+                    <div style="width:10%;background:#ec4899;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======== WORKFLOWS PAGE ======== -->
+      <div class="page" id="page-workflows">
+        <div class="card mb-24">
+          <div class="card-header">
+            <h3>&#9776; Workflow Templates</h3>
+            <span style="font-size:12px;color:var(--gray-500);">Standardized workflows for common VOE request types</span>
+          </div>
+          <div class="card-body" id="workflowTemplates"></div>
+        </div>
+      </div>
+
+      <!-- ======== AUTO-REPLY PAGE ======== -->
+      <div class="page" id="page-auto-reply">
+        <div class="grid-2 mb-24">
+          <div class="card">
+            <div class="card-header">
+              <h3>Auto-Reply Templates</h3>
+            </div>
+            <div class="card-body" id="autoReplyTemplates"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Auto-Reply Statistics</h3>
+            </div>
+            <div class="card-body">
+              <div class="kpi-grid" style="grid-template-columns:1fr 1fr;">
+                <div class="kpi-card highlight-green">
+                  <div class="kpi-label">Auto-Replies Sent (Month)</div>
+                  <div class="kpi-value">47</div>
+                  <div class="kpi-change up">100% coverage</div>
+                </div>
+                <div class="kpi-card highlight-orange">
+                  <div class="kpi-label">Duplicate Notices Sent</div>
+                  <div class="kpi-value">8</div>
+                  <div class="kpi-change">Prevented 8 follow-up calls</div>
+                </div>
+              </div>
+              <div style="margin-top:20px;">
+                <h4 style="font-size:13px;font-weight:600;margin-bottom:12px;">Impact Analysis</h4>
+                <div class="data-field-row">
+                  <span class="label">Avg. time to first response (before)</span>
+                  <span class="value" style="color:var(--danger);">4.2 hours</span>
+                </div>
+                <div class="data-field-row">
+                  <span class="label">Avg. time to first response (after)</span>
+                  <span class="value" style="color:var(--success);">1 minute</span>
+                </div>
+                <div class="data-field-row">
+                  <span class="label">Duplicate follow-ups reduced</span>
+                  <span class="value" style="color:var(--success);">73%</span>
+                </div>
+                <div class="data-field-row">
+                  <span class="label">Requestor satisfaction improvement</span>
+                  <span class="value" style="color:var(--success);">+34%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Recent Auto-Reply Log</h3>
+          </div>
+          <div class="card-body no-pad">
+            <table id="autoReplyLog"></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======== DATA SYSTEMS PAGE ======== -->
+      <div class="page" id="page-systems">
+        <div class="card mb-24">
+          <div class="card-header">
+            <h3>Backend Data Systems</h3>
+            <span style="font-size:12px;color:var(--gray-500);">Workday, BOE, PeopleSoft, Onbase integration status</span>
+          </div>
+          <div class="card-body" id="systemsDetail"></div>
+        </div>
+
+        <!-- Data Architecture Diagram -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Data Architecture Overview</h3>
+          </div>
+          <div class="card-body">
+            <div id="dataArchDiagram" style="text-align:center;padding:20px;"></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /page-content -->
+  </div><!-- /main-content -->
+
+  <!-- ============ MODAL ============ -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Modal</h3>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
